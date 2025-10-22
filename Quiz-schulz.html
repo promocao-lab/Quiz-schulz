@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Schulz</title>
+    <style>
+        /* Variáveis de cores baseadas na identidade visual da Schulz */
+        :root {
+            --primary: #005CA9; /* Azul Schulz */
+            --secondary: #FF6600; /* Laranja Schulz */
+            --light: #F5F5F5;
+            --dark: #333333;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #004a8a 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 15px 0;
+            margin-bottom: 30px;
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+
+        .logo-schulz {
+            font-size: 36px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .logo-automotiva {
+            font-size: 18px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            margin-top: -5px;
+        }
+
+        .logo-divider {
+            width: 80px;
+            height: 3px;
+            background-color: var(--secondary);
+            margin: 8px 0;
+        }
+
+        /* Tela inicial */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+            border-top: 4px solid var(--secondary);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        h1, h2, h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        /* Formulário */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 92, 169, 0.2);
+        }
+
+        /* Botões */
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background-color: #004a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e55c00;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        /* Perguntas */
+        .question-container {
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 768px) {
+            .options-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option {
+            background-color: white;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background-color: rgba(0, 92, 169, 0.05);
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background-color: rgba(0, 92, 169, 0.1);
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background-color: rgba(40, 167, 69, 0.1);
+        }
+
+        .option.incorrect {
+            border-color: var(--danger);
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+
+        /* Timer */
+        .timer-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .timer {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .timer.warning {
+            background-color: var(--warning);
+        }
+
+        .timer.danger {
+            background-color: var(--danger);
+        }
+
+        /* Progresso */
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 5px;
+            font-size: 14px;
+            color: var(--primary);
+        }
+
+        /* Resultados */
+        .score-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .ranking-table th, .ranking-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .ranking-table th {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .ranking-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        .ranking-table tr:hover {
+            background-color: #e9f7fe;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px 0;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #ddd;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .logo-schulz {
+                font-size: 28px;
+            }
+            
+            .logo-automotiva {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo-container">
+                <div class="logo">
+                    <div class="logo-schulz">SCHULZ</div>
+                    <div class="logo-divider"></div>
+                    <div class="logo-automotiva">AUTOMOTIVA</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Tela de Boas-vindas -->
+        <div id="welcome-screen" class="screen active">
+            <div class="card">
+                <h1>Quiz Schulz</h1>
+                <p>Teste seus conhecimentos sobre a história e os produtos da Schulz!</p>
+                <p>O quiz contém perguntas sobre:</p>
+                <ul style="margin-left: 20px; margin-bottom: 20px;">
+                    <li>História da empresa</li>
+                    <li>Produtos e componentes</li>
+                    <li>Curiosidades</li>
+                </ul>
+                <p>Você será avaliado pela precisão e velocidade das respostas.</p>
+                <div class="form-group">
+                    <label for="player-name">Digite seu nome:</label>
+                    <input type="text" id="player-name" placeholder="Seu nome">
+                </div>
+                <button id="start-btn" class="btn">Iniciar Quiz</button>
+            </div>
+        </div>
+
+        <!-- Tela de Perguntas -->
+        <div id="quiz-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-bar"></div>
+                </div>
+                <div class="progress-text" id="progress-text">Pergunta 1 de 10</div>
+            </div>
+
+            <div class="timer-container">
+                <div class="timer" id="timer">30</div>
+            </div>
+
+            <div class="card">
+                <div class="question-container">
+                    <div class="question-text" id="question-text">Pergunta será carregada aqui...</div>
+                    <div class="options-container" id="options-container">
+                        <!-- As opções serão inseridas aqui via JavaScript -->
+                    </div>
+                </div>
+                <button id="next-btn" class="btn" style="display: none;">Próxima Pergunta</button>
+            </div>
+        </div>
+
+        <!-- Tela de Resultados -->
+        <div id="results-screen" class="screen">
+            <div class="card">
+                <h2>Quiz Concluído!</h2>
+                <div class="score-container">
+                    <div class="score" id="final-score">0</div>
+                    <p>pontos</p>
+                </div>
+                <p id="result-message">Mensagem personalizada baseada na pontuação</p>
+                <div class="btn-group">
+                    <button id="restart-btn" class="btn">Jogar Novamente</button>
+                    <button id="ranking-btn" class="btn btn-secondary">Ver Ranking</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tela de Ranking -->
+        <div id="ranking-screen" class="screen">
+            <div class="card">
+                <h2>Ranking dos Jogadores</h2>
+                <table class="ranking-table" id="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>Posição</th>
+                            <th>Nome</th>
+                            <th>Pontuação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dados do ranking serão inseridos aqui via JavaScript -->
+                    </tbody>
+                </table>
+                <div class="btn-group">
+                    <button id="back-to-results-btn" class="btn">Voltar aos Resultados</button>
+                    <button id="new-game-btn" class="btn btn-secondary">Novo Jogo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>Quiz Schulz - Teste seus conhecimentos sobre a empresa e seus produtos</p>
+        </div>
+    </footer>
+
+    <script>
+        // Dados do quiz
+        const quizData = [
+            {
+                question: "Em que ano a Schulz foi fundada?",
+                options: ["1955", "1963", "1971", "1980"],
+                correct: 1,
+                time: 30
+            },
+            {
+                question: "Qual destes NÃO é um produto da Schulz?",
+                options: ["Compressores", "Câmaras de freio", "Pneus", "Filtros"],
+                correct: 2,
+                time: 25
+            },
+            {
+                question: "Qual componente é responsável por armazenar energia para o sistema de freio?",
+                options: ["Cilindro mestre", "Câmara de freio", "Válvula de direcionais", "Regulador de pressão"],
+                correct: 1,
+                time: 30
+            },
+            {
+                question: "O que significa CONSEP na linha de produtos Schulz?",
+                options: ["Conservação de Separação", "Controle de Separação", "Conservação de Segurança", "Controle de Segurança"],
+                correct: 1,
+                time: 25
+            },
+            {
+                question: "Qual destes é um tipo de válvula produzida pela Schulz?",
+                options: ["Válvula de descarga rápida", "Válvula de combustível", "Válvula de admissão", "Válvula de escape"],
+                correct: 0,
+                time: 20
+            },
+            {
+                question: "Qual destes componentes faz parte do sistema de basculamento de cabine?",
+                options: ["Cilindros de acionamento", "Sensores de temperatura", "Bombas hidráulicas", "Amortecedores de cabine"],
+                correct: 3,
+                time: 25
+            },
+            {
+                question: "O que são os 'Jogos de reparo' da Schulz?",
+                options: ["Conjuntos de ferramentas", "Kits de manutenção", "Aneis e cabecotes", "Jogos de parafusos"],
+                correct: 2,
+                time: 30
+            },
+            {
+                question: "Qual destes NÃO é um produto da linha Attezzi?",
+                options: ["Engates automáticos", "Engates manuais", "Engates rebocados", "Engates de reboque"],
+                correct: 1,
+                time: 25
+            },
+            {
+                question: "Qual componente é responsável por converter energia mecânica em energia hidráulica?",
+                options: ["Compressor", "Bomba hidráulica", "Cilindro mestre", "Válvula distribuidora"],
+                correct: 1,
+                time: 30
+            },
+            {
+                question: "Qual destes é um componente do sistema de freio?",
+                options: ["Sapata de freio", "Eixo cardan", "Rolamento de embreagem", "Junta homocinética"],
+                correct: 0,
+                time: 20
+            }
+        ];
+
+        // Elementos DOM
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const rankingScreen = document.getElementById('ranking-screen');
+        const playerNameInput = document.getElementById('player-name');
+        const startBtn = document.getElementById('start-btn');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const timerElement = document.getElementById('timer');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const finalScoreElement = document.getElementById('final-score');
+        const resultMessageElement = document.getElementById('result-message');
+        const restartBtn = document.getElementById('restart-btn');
+        const rankingBtn = document.getElementById('ranking-btn');
+        const backToResultsBtn = document.getElementById('back-to-results-btn');
+        const newGameBtn = document.getElementById('new-game-btn');
+        const rankingTable = document.getElementById('ranking-table').getElementsByTagName('tbody')[0];
+
+        // Variáveis do jogo
+        let currentQuestion = 0;
+        let score = 0;
+        let timeLeft = 0;
+        let timerInterval;
+        let playerName = '';
+        let questionsAnswered = 0;
+        let totalTimeUsed = 0;
+
+        // Inicialização
+        function init() {
+            // Carregar ranking do localStorage
+            loadRanking();
+            
+            // Event listeners
+            startBtn.addEventListener('click', startQuiz);
+            nextBtn.addEventListener('click', nextQuestion);
+            restartBtn.addEventListener('click', restartQuiz);
+            rankingBtn.addEventListener('click', showRanking);
+            backToResultsBtn.addEventListener('click', showResults);
+            newGameBtn.addEventListener('click', newGame);
+        }
+
+        // Iniciar o quiz
+        function startQuiz() {
+            playerName = playerNameInput.value.trim();
+            if (!playerName) {
+                alert('Por favor, digite seu nome para começar o quiz.');
+                return;
+            }
+            
+            currentQuestion = 0;
+            score = 0;
+            questionsAnswered = 0;
+            totalTimeUsed = 0;
+            
+            showScreen(quizScreen);
+            loadQuestion();
+        }
+
+        // Carregar pergunta
+        function loadQuestion() {
+            const question = quizData[currentQuestion];
+            questionText.textContent = question.question;
+            
+            // Limpar opções anteriores
+            optionsContainer.innerHTML = '';
+            
+            // Adicionar novas opções
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.textContent = option;
+                optionElement.dataset.index = index;
+                optionElement.addEventListener('click', selectOption);
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Atualizar progresso
+            updateProgress();
+            
+            // Iniciar timer
+            startTimer(question.time);
+            
+            // Esconder botão "Próxima"
+            nextBtn.style.display = 'none';
+        }
+
+        // Selecionar opção
+        function selectOption(e) {
+            // Parar o timer
+            clearInterval(timerInterval);
+            
+            const selectedOption = e.target;
+            const selectedIndex = parseInt(selectedOption.dataset.index);
+            const correctIndex = quizData[currentQuestion].correct;
+            
+            // Marcar opção selecionada
+            selectedOption.classList.add('selected');
+            
+            // Marcar resposta correta
+            optionsContainer.children[correctIndex].classList.add('correct');
+            
+            // Verificar se a resposta está correta
+            if (selectedIndex === correctIndex) {
+                // Calcular pontos baseados no tempo restante
+                const timeBonus = Math.floor(timeLeft * 2);
+                score += 100 + timeBonus;
+                questionsAnswered++;
+            } else {
+                // Marcar resposta incorreta
+                selectedOption.classList.add('incorrect');
+            }
+            
+            // Mostrar botão "Próxima"
+            nextBtn.style.display = 'block';
+        }
+
+        // Próxima pergunta
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResultsScreen();
+            }
+        }
+
+        // Iniciar timer
+        function startTimer(seconds) {
+            timeLeft = seconds;
+            timerElement.textContent = timeLeft;
+            timerElement.classList.remove('warning', 'danger');
+            
+            if (seconds <= 10) {
+                timerElement.classList.add('warning');
+            }
+            
+            if (seconds <= 5) {
+                timerElement.classList.add('danger');
+            }
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = timeLeft;
+                
+                // Atualizar classes de cor baseadas no tempo restante
+                if (timeLeft <= 10) {
+                    timerElement.classList.add('warning');
+                }
+                
+                if (timeLeft <= 5) {
+                    timerElement.classList.add('danger');
+                }
+                
+                // Tempo esgotado
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timeUp();
+                }
+            }, 1000);
+        }
+
+        // Tempo esgotado
+        function timeUp() {
+            // Desabilitar todas as opções
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Mostrar resposta correta
+            const correctIndex = quizData[currentQuestion].correct;
+            optionsContainer.children[correctIndex].classList.add('correct');
+            
+            // Mostrar botão "Próxima"
+            nextBtn.style.display = 'block';
+        }
+
+        // Atualizar barra de progresso
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `Pergunta ${currentQuestion + 1} de ${quizData.length}`;
+        }
+
+        // Mostrar tela de resultados
+        function showResultsScreen() {
+            showScreen(resultsScreen);
+            finalScoreElement.textContent = score;
+            
+            // Mensagem personalizada baseada na pontuação
+            let message = '';
+            if (score >= 900) {
+                message = 'Excelente! Você é um verdadeiro especialista Schulz!';
+            } else if (score >= 700) {
+                message = 'Muito bom! Você conhece bem os produtos Schulz.';
+            } else if (score >= 500) {
+                message = 'Bom trabalho! Continue aprendendo sobre a Schulz.';
+            } else {
+                message = 'Não desanime! Revise os produtos Schulz e tente novamente.';
+            }
+            
+            resultMessageElement.textContent = message;
+            
+            // Salvar pontuação no ranking
+            saveScore(playerName, score);
+        }
+
+        // Mostrar ranking
+        function showRanking() {
+            showScreen(rankingScreen);
+            displayRanking();
+        }
+
+        // Mostrar resultados
+        function showResults() {
+            showScreen(resultsScreen);
+        }
+
+        // Reiniciar quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            questionsAnswered = 0;
+            totalTimeUsed = 0;
+            showScreen(quizScreen);
+            loadQuestion();
+        }
+
+        // Novo jogo
+        function newGame() {
+            showScreen(welcomeScreen);
+            playerNameInput.value = '';
+        }
+
+        // Mostrar tela específica
+        function showScreen(screen) {
+            // Esconder todas as telas
+            document.querySelectorAll('.screen').forEach(s => {
+                s.classList.remove('active');
+            });
+            
+            // Mostrar tela selecionada
+            screen.classList.add('active');
+        }
+
+        // Salvar pontuação
+        function saveScore(name, score) {
+            let ranking = JSON.parse(localStorage.getItem('schulzQuizRanking')) || [];
+            
+            // Adicionar nova pontuação
+            ranking.push({
+                name: name,
+                score: score,
+                date: new Date().toISOString()
+            });
+            
+            // Ordenar por pontuação (maior para menor)
+            ranking.sort((a, b) => b.score - a.score);
+            
+            // Manter apenas as 10 melhores pontuações
+            if (ranking.length > 10) {
+                ranking = ranking.slice(0, 10);
+            }
+            
+            // Salvar no localStorage
+            localStorage.setItem('schulzQuizRanking', JSON.stringify(ranking));
+        }
+
+        // Carregar ranking
+        function loadRanking() {
+            // Já carregado quando necessário
+        }
+
+        // Exibir ranking
+        function displayRanking() {
+            const ranking = JSON.parse(localStorage.getItem('schulzQuizRanking')) || [];
+            rankingTable.innerHTML = '';
+            
+            if (ranking.length === 0) {
+                const row = rankingTable.insertRow();
+                const cell = row.insertCell(0);
+                cell.colSpan = 3;
+                cell.textContent = 'Nenhuma pontuação registrada ainda.';
+                cell.style.textAlign = 'center';
+                return;
+            }
+            
+            ranking.forEach((entry, index) => {
+                const row = rankingTable.insertRow();
+                
+                const positionCell = row.insertCell(0);
+                positionCell.textContent = `#${index + 1}`;
+                
+                const nameCell = row.insertCell(1);
+                nameCell.textContent = entry.name;
+                
+                const scoreCell = row.insertCell(2);
+                scoreCell.textContent = entry.score;
+            });
+        }
+
+        // Inicializar o quiz quando a página carregar
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
